@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Commitment progress</title>
+  <style>
+    :root {
+      --ink: #1a1f36;
+      --muted: #697386;
+      --subtle: #8792a2;
+      --line: #e3e8ee;
+      --surface: #ffffff;
+      --canvas: #f7f9fc;
+      --primary: #635bff;
+      --primary-soft: #f0efff;
+      --teal: #0a6c74;
+      --teal-soft: #e7f5f3;
+      --green: #0e6245;
+      --green-soft: #e7f4ef;
+      --yellow: #983705;
+      --yellow-soft: #fff2df;
+      --red: #a41c2c;
+      --red-soft: #ffebed;
+      --shadow: 0 2px 8px rgba(26, 31, 54, .08), 0 1px 2px rgba(26, 31, 54, .05);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    button, input, select { font: inherit; }
+    .content { max-width: 1240px; margin: 0 auto; padding: 32px; }
+    h1 { font-size: 28px; letter-spacing: -.025em; margin: 0 0 4px; }
+    h2 { font-size: 18px; letter-spacing: -.01em; margin: 0; }
+    h3 { font-size: 14px; margin: 0; }
+    p { margin: 0; }
+    .muted { color: var(--muted); }
+    .page-heading { margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+    .dataset-note { text-align: right; font-size: 12px; color: var(--muted); }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); margin-bottom: 20px; overflow: hidden; }
+    .card-header { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+    .card-body { padding: 20px; }
+    .search-grid { display: grid; grid-template-columns: minmax(280px, 1fr) auto auto; gap: 12px; align-items: end; }
+    label { color: #3c4257; font-size: 13px; font-weight: 650; display: block; margin-bottom: 6px; }
+    input, select { width: 100%; min-height: 38px; color: var(--ink); background: #fff; border: 1px solid #c1c9d2; border-radius: 6px; padding: 8px 10px; outline: none; }
+    input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,91,255,.15); }
+    button { min-height: 38px; border: 0; border-radius: 6px; padding: 8px 16px; cursor: pointer; font-weight: 650; }
+    .button-primary { color: #fff; background: var(--primary); box-shadow: 0 1px 2px rgba(50,50,93,.2); }
+    .button-secondary { color: #3c4257; background: #fff; border: 1px solid #c1c9d2; }
+    .examples { display: flex; gap: 8px; flex-wrap: wrap; }
+    .example { color: #4f46dc; background: var(--primary-soft); border-radius: 999px; padding: 5px 10px; font-size: 12px; cursor: pointer; border: 0; min-height: auto; }
+    .result-meta { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+    .meta-item { display: flex; gap: 6px; align-items: baseline; }
+    .meta-label { color: var(--muted); font-size: 12px; }
+    a { color: #4f46dc; text-decoration: none; font-weight: 600; }
+    a:hover { text-decoration: underline; }
+    .badge { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 5px 9px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .positive { color: var(--green); background: var(--green-soft); }
+    .negative { color: var(--red); background: var(--red-soft); }
+    .neutral { color: #4f566b; background: #eef1f6; }
+    .hero-period { color: var(--muted); margin-top: 3px; }
+    .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .metric { border: 1px solid var(--line); border-radius: 8px; padding: 16px; min-width: 0; }
+    .metric-label { color: var(--muted); font-size: 12px; font-weight: 650; margin-bottom: 6px; }
+    .metric-value { font-size: 22px; line-height: 1.2; font-weight: 750; letter-spacing: -.025em; overflow-wrap: anywhere; }
+    .metric-detail { color: var(--muted); font-size: 12px; margin-top: 6px; }
+    .progress-labels { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
+    .track { height: 10px; background: #eef1f6; border-radius: 999px; overflow: hidden; }
+    .fill { height: 100%; border-radius: inherit; transition: width .35s ease; }
+    .fill.amount { background: linear-gradient(90deg, #635bff, #8f87ff); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 850px; }
+    th { background: #f7f9fc; color: var(--muted); font-size: 11px; letter-spacing: .04em; text-transform: uppercase; text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); }
+    td { padding: 13px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    tr:last-child td { border-bottom: 0; }
+    .currency-heading { background: #fff; color: var(--ink); font-size: 13px; text-transform: none; letter-spacing: 0; }
+    .mini-progress { display: flex; align-items: center; gap: 8px; min-width: 110px; }
+    .mini-track { width: 64px; height: 6px; border-radius: 999px; background: #eef1f6; overflow: hidden; }
+    .mini-fill { height: 100%; background: var(--primary); }
+    .state { padding: 44px 20px; text-align: center; }
+    .state-icon { width: 44px; height: 44px; margin: 0 auto 12px; border-radius: 12px; display: grid; place-items: center; background: var(--primary-soft); color: var(--primary); font-size: 20px; }
+    .state h2 { margin-bottom: 5px; }
+    .hidden { display: none !important; }
+    .loading-line { height: 3px; background: linear-gradient(90deg, transparent, var(--primary), transparent); background-size: 180% 100%; animation: loading 1s linear infinite; }
+    @keyframes loading { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+    @media (max-width: 640px) {
+      .content { padding: 20px 14px; }
+      .search-grid { grid-template-columns: 1fr; }
+      .metrics { grid-template-columns: 1fr; }
+      .page-heading { display: block; }
+      .dataset-note { text-align: left; margin-top: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="content">
+    <div class="page-heading">
+      <div>
+        <h1>Commitment progress</h1>
+        <p class="muted">Track attainment against every signed commitment milestone in its native currency.</p>
+      </div>
+      <div class="dataset-note">Same-schema demo adapter<br><strong>ccdm.fact_commitment_milestone_progress</strong></div>
+    </div>
+
+    <section class="card">
+      <div id="loading-line" class="loading-line hidden"></div>
+      <div class="card-body">
+        <div class="search-grid">
+          <div>
+            <label for="merchant-input">Merchant ID</label>
+            <input id="merchant-input" value="acct_demo_eur" placeholder="acct_…" autocomplete="off" />
+          </div>
+          <button id="search-button" class="button-primary">Search</button>
+          <button id="reset-button" class="button-secondary">Reset</button>
+        </div>
+        <div class="examples" style="margin-top: 12px">
+          <span class="muted" style="font-size:12px;padding:5px 0">Try:</span>
+          <button class="example" data-merchant="acct_demo_eur">Active EUR</button>
+          <button class="example" data-merchant="acct_multi_commitment">Multiple commitments</button>
+          <button class="example" data-merchant="acct_no_active">No active period</button>
+          <button class="example" data-merchant="acct_terminated">Terminated</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="empty-state" class="card hidden">
+      <div class="state"><div class="state-icon">⌕</div><h2>Search for a merchant</h2><p class="muted">Enter a merchant ID to view its commitment schedule.</p></div>
+    </section>
+    <section id="error-state" class="card hidden">
+      <div class="state"><div class="state-icon">!</div><h2 id="error-title">No commitments found</h2><p id="error-copy" class="muted"></p></div>
+    </section>
+
+    <div id="results" class="hidden">
+      <section class="card">
+        <div class="card-header">
+          <div class="result-meta">
+            <div class="meta-item"><span class="meta-label">Merchant</span><strong id="merchant-label"></strong></div>
+            <div class="meta-item"><span class="meta-label">Currency</span><strong id="currency-label"></strong></div>
+            <div class="meta-item"><span class="meta-label">As of</span><strong id="as-of-label"></strong></div>
+          </div>
+          <a id="policy-link" href="#">View commitment policy ↗</a>
+        </div>
+        <div id="commitment-selector-wrap" class="card-body hidden">
+          <label for="commitment-selector">Commitment</label>
+          <select id="commitment-selector"></select>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2>Current commitment period</h2>
+            <p id="hero-period" class="hero-period"></p>
+          </div>
+        </div>
+        <div id="current-period-content" class="card-body">
+          <div class="metrics">
+            <div class="metric"><div class="metric-label">Current commitment period</div><div id="commitment-period" class="metric-value"></div><div id="commitment-period-detail" class="metric-detail"></div></div>
+            <div class="metric"><div class="metric-label">Attained</div><div id="attained" class="metric-value"></div><div id="attained-detail" class="metric-detail"></div></div>
+            <div class="metric"><div class="metric-label">Remaining</div><div id="remaining" class="metric-value"></div><div class="metric-detail">To reach this period's milestone</div></div>
+            <div class="metric"><div class="metric-label">Milestone</div><div id="milestone" class="metric-value"></div><div class="metric-detail">Signed target for this period</div></div>
+            <div class="metric"><div class="metric-label">Projected attainment</div><div id="projected-attainment" class="metric-value"></div><div class="metric-detail">At the current daily pace</div></div>
+            <div class="metric"><div class="metric-label">Projected shortfall</div><div id="projected-shortfall" class="metric-value"></div><div id="projected-shortfall-detail" class="metric-detail"></div></div>
+          </div>
+        </div>
+        <div id="current-period-empty" class="state hidden">
+          <div class="state-icon">—</div>
+          <h2>No current commitment</h2>
+          <p class="muted">See the signed milestone schedule below for completed and upcoming periods.</p>
+        </div>
+      </section>
+
+      <section id="attainment-timeline-card" class="card">
+        <div class="card-header"><h2>Attainment timeline</h2></div>
+        <div class="card-body">
+          <div class="progress-labels"><strong id="amount-progress-label"></strong><strong id="days-remaining"></strong></div>
+          <div class="track"><div id="amount-fill" class="fill amount"></div></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header"><div><h2>Signed milestone schedule</h2><p class="muted">Every period, grouped by commitment currency</p></div></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Period</th><th>Commitment</th><th>Attained</th><th>Progress</th><th>Time remaining</th><th>Status</th></tr></thead>
+            <tbody id="schedule-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+<script>
+  const BASE = {
+    config_id: 'cfg_demo_eur_2026', deal_id: 'deal_demo_eur', commitment_id: 'commit_demo_eur',
+    currency: 'EUR', date: '2026-08-18', is_terminated: false, terminated_date: null,
+    milestone_state: 'active', milestone_reference_id: null,
+  };
+  const rows = [
+    {...BASE, merchants:['acct_demo_eur','acct_multi_commitment'], milestone_id:'ms_eur_2025', milestone_reference_id:'ref_eur_2025', milestone_sequence:1, start_date:'2025-01-01', end_date:'2025-12-31', milestone_window_status:'ended', milestone_completion_status:'shortfall', is_milestone_on_track:false, target_amount_in_commitment_currency:40000000, amount_in_commitment_currency:32800000, percent_amount_completed:.82, percent_time_completed:1, days_in_milestone_completed:365, days_in_milestone_remaining:0, days_in_milestone_total:365, shortfall_amount_by_progress_in_commitment_currency:7200000},
+    {...BASE, merchants:['acct_demo_eur','acct_multi_commitment'], milestone_id:'ms_eur_2026_old', milestone_reference_id:'ref_eur_2026', milestone_sequence:2, date:'2026-08-17', start_date:'2026-01-01', end_date:'2026-12-31', milestone_window_status:'active', milestone_completion_status:'in_progress', is_milestone_on_track:false, target_amount_in_commitment_currency:50000000, amount_in_commitment_currency:30500000, percent_amount_completed:.61, percent_time_completed:.6274, days_in_milestone_completed:229, days_in_milestone_remaining:136, days_in_milestone_total:365, shortfall_amount_by_progress_in_commitment_currency:null},
+    {...BASE, merchants:['acct_demo_eur','acct_multi_commitment'], milestone_id:'ms_eur_2026', milestone_reference_id:'ref_eur_2026', milestone_sequence:2, start_date:'2026-01-01', end_date:'2026-12-31', milestone_window_status:'active', milestone_completion_status:'in_progress', is_milestone_on_track:false, target_amount_in_commitment_currency:50000000, amount_in_commitment_currency:31000000, percent_amount_completed:.62, percent_time_completed:.6301, days_in_milestone_completed:230, days_in_milestone_remaining:135, days_in_milestone_total:365, shortfall_amount_by_progress_in_commitment_currency:null},
+    {...BASE, merchants:['acct_demo_eur','acct_multi_commitment'], milestone_id:'ms_eur_2027', milestone_reference_id:'ref_eur_2027', milestone_sequence:3, start_date:'2027-01-01', end_date:'2027-12-31', milestone_window_status:'not_started', milestone_completion_status:'not_started', is_milestone_on_track:null, target_amount_in_commitment_currency:75000000, amount_in_commitment_currency:0, percent_amount_completed:0, percent_time_completed:0, days_in_milestone_completed:0, days_in_milestone_remaining:365, days_in_milestone_total:365, shortfall_amount_by_progress_in_commitment_currency:null},
+    {...BASE, merchants:['acct_demo_eur','acct_multi_commitment'], milestone_id:'ms_eur_2028', milestone_reference_id:'ref_eur_2028', milestone_sequence:4, start_date:'2028-01-01', end_date:'2028-12-31', milestone_window_status:'not_started', milestone_completion_status:'not_started', is_milestone_on_track:null, target_amount_in_commitment_currency:100000000, amount_in_commitment_currency:0, percent_amount_completed:0, percent_time_completed:0, days_in_milestone_completed:0, days_in_milestone_remaining:366, days_in_milestone_total:366, shortfall_amount_by_progress_in_commitment_currency:null},
+    {...BASE, merchants:['acct_demo_eur'], milestone_id:'ms_gbp_2029', milestone_reference_id:'ref_gbp_2029', milestone_sequence:4, currency:'GBP', start_date:'2029-01-01', end_date:'2029-12-31', milestone_window_status:'not_started', milestone_completion_status:'not_started', is_milestone_on_track:null, target_amount_in_commitment_currency:90000000, amount_in_commitment_currency:0, percent_amount_completed:0, percent_time_completed:0, days_in_milestone_completed:0, days_in_milestone_remaining:365, days_in_milestone_total:365, shortfall_amount_by_progress_in_commitment_currency:null},
+
+    {...BASE, merchants:['acct_multi_commitment'], commitment_id:'commit_demo_usd', config_id:'cfg_demo_usd', deal_id:'deal_demo_usd', milestone_id:'ms_usd_2025', milestone_reference_id:'ref_usd_2025', milestone_sequence:1, currency:'USD', start_date:'2025-04-01', end_date:'2026-03-31', milestone_window_status:'ended', milestone_completion_status:'completed', is_milestone_on_track:true, target_amount_in_commitment_currency:20000000, amount_in_commitment_currency:21000000, percent_amount_completed:1.05, percent_time_completed:1, days_in_milestone_completed:365, days_in_milestone_remaining:0, days_in_milestone_total:365, shortfall_amount_by_progress_in_commitment_currency:0},
+    {...BASE, merchants:['acct_multi_commitment'], commitment_id:'commit_demo_usd', config_id:'cfg_demo_usd', deal_id:'deal_demo_usd', milestone_id:'ms_usd_2026', milestone_reference_id:'ref_usd_2026', milestone_sequence:2, currency:'USD', start_date:'2026-04-01', end_date:'2027-03-31', milestone_window_status:'active', milestone_completion_status:'in_progress', is_milestone_on_track:true, target_amount_in_commitment_currency:24000000, amount_in_commitment_currency:11000000, percent_amount_completed:.4583, percent_time_completed:.3836, days_in_milestone_completed:140, days_in_milestone_remaining:225, days_in_milestone_total:365, shortfall_amount_by_progress_in_commitment_currency:null},
+
+    {...BASE, merchants:['acct_no_active'], commitment_id:'commit_no_active', config_id:'cfg_no_active', deal_id:'deal_no_active', milestone_id:'ms_ended', milestone_sequence:1, currency:'EUR', start_date:'2025-01-01', end_date:'2025-12-31', milestone_window_status:'ended', milestone_completion_status:'shortfall', is_milestone_on_track:false, target_amount_in_commitment_currency:30000000, amount_in_commitment_currency:26000000, percent_amount_completed:.8667, percent_time_completed:1, days_in_milestone_completed:365, days_in_milestone_remaining:0, days_in_milestone_total:365, shortfall_amount_by_progress_in_commitment_currency:4000000},
+    {...BASE, merchants:['acct_no_active'], commitment_id:'commit_no_active', config_id:'cfg_no_active', deal_id:'deal_no_active', milestone_id:'ms_upcoming', milestone_sequence:2, currency:'EUR', start_date:'2027-01-01', end_date:'2027-12-31', milestone_window_status:'not_started', milestone_completion_status:'not_started', is_milestone_on_track:null, target_amount_in_commitment_currency:40000000, amount_in_commitment_currency:0, percent_amount_completed:0, percent_time_completed:0, days_in_milestone_completed:0, days_in_milestone_remaining:365, days_in_milestone_total:365, shortfall_amount_by_progress_in_commitment_currency:null},
+
+    {...BASE, merchants:['acct_terminated'], commitment_id:'commit_terminated', config_id:'cfg_terminated', deal_id:'deal_terminated', milestone_id:'ms_terminated', milestone_sequence:1, currency:'EUR', start_date:'2026-01-01', end_date:'2026-12-31', milestone_window_status:'active', milestone_completion_status:'terminated', is_milestone_on_track:false, is_terminated:true, terminated_date:'2026-07-01', target_amount_in_commitment_currency:50000000, amount_in_commitment_currency:18000000, percent_amount_completed:.36, percent_time_completed:.5, days_in_milestone_completed:181, days_in_milestone_remaining:184, days_in_milestone_total:365, shortfall_amount_by_progress_in_commitment_currency:null},
+    {...BASE, merchants:['acct_terminated'], commitment_id:'commit_terminated', config_id:'cfg_terminated', deal_id:'deal_terminated', milestone_id:'ms_terminated_upcoming', milestone_sequence:2, currency:'EUR', start_date:'2027-01-01', end_date:'2027-12-31', milestone_window_status:'not_started', milestone_completion_status:'not_started', is_milestone_on_track:null, target_amount_in_commitment_currency:60000000, amount_in_commitment_currency:0, percent_amount_completed:0, percent_time_completed:0, days_in_milestone_completed:0, days_in_milestone_remaining:365, days_in_milestone_total:365, shortfall_amount_by_progress_in_commitment_currency:null},
+  ];
+
+  let selectedMerchant = '';
+  let selectedCommitment = '';
+  const $ = (id) => document.getElementById(id);
+
+  async function loadRows(merchantId) {
+    const endpoint = new URLSearchParams(location.search).get('endpoint');
+    if (endpoint) {
+      const response = await fetch(endpoint, {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({merchant_id:merchantId})});
+      if (!response.ok) throw new Error('The commitment progress endpoint returned ' + response.status);
+      const payload = await response.json();
+      return payload.rows || payload.milestones || [];
+    }
+    await new Promise(resolve => setTimeout(resolve, 220));
+    return rows.filter(row => row.merchants.includes(merchantId));
+  }
+
+  function deduplicate(input) {
+    const latestPartitionByCommitment = new Map();
+    input.forEach(row => {
+      const latest = latestPartitionByCommitment.get(row.commitment_id);
+      if (!latest || row.date > latest) latestPartitionByCommitment.set(row.commitment_id, row.date);
+    });
+
+    const byLogicalMilestone = new Map();
+    input.forEach(row => {
+      if (row.date !== latestPartitionByCommitment.get(row.commitment_id)) return;
+      const logicalMilestone = row.milestone_reference_id || row.milestone_id;
+      const key = row.commitment_id + ':' + logicalMilestone;
+      const existing = byLogicalMilestone.get(key);
+      if (!existing || row.milestone_id > existing.milestone_id) byLogicalMilestone.set(key, row);
+    });
+    return [...byLogicalMilestone.values()];
+  }
+
+  function money(value, currency) {
+    if (value == null || Number.isNaN(value)) return '—';
+    return new Intl.NumberFormat('en-US', {style:'currency', currency, notation:Math.abs(value) >= 1000000 ? 'compact' : 'standard', maximumFractionDigits:1}).format(value);
+  }
+  function date(value) {
+    if (!value) return '—';
+    return new Intl.DateTimeFormat('en-US', {month:'short', day:'numeric', year:'numeric', timeZone:'UTC'}).format(new Date(value + 'T00:00:00Z'));
+  }
+  function pct(value) { return (value * 100).toFixed(value > 0 && value < .01 ? 1 : 0) + '%'; }
+  function clamp(value) { return Math.max(0, Math.min(1, value)); }
+
+  function status(row) {
+    if (row.is_terminated || row.milestone_completion_status === 'terminated') return {label:'Terminated', className:'negative'};
+    if (row.milestone_window_status === 'ended' || row.date > row.end_date) {
+      if (row.milestone_completion_status === 'shortfall') return {label:'Fell short', className:'negative'};
+      if (row.milestone_completion_status === 'completed') return {label:'Completed', className:'positive'};
+      const fellShort = (row.shortfall_amount_by_progress_in_commitment_currency || 0) > 0
+        || (row.amount_in_commitment_currency != null
+          && row.target_amount_in_commitment_currency != null
+          && row.amount_in_commitment_currency < row.target_amount_in_commitment_currency);
+      return fellShort ? {label:'Fell short', className:'negative'} : {label:'Completed', className:'positive'};
+    }
+    if (row.milestone_window_status === 'not_started' || row.date < row.start_date) return {label:'Upcoming', className:'neutral'};
+    return {label:'In progress', className:'neutral'};
+  }
+
+  function heroFor(items) {
+    return items.find(row => row.milestone_window_status === 'active' && !row.is_terminated) || null;
+  }
+
+  function showState(name, copy) {
+    $('results').classList.toggle('hidden', name !== 'results');
+    $('empty-state').classList.toggle('hidden', name !== 'empty');
+    $('error-state').classList.toggle('hidden', name !== 'error');
+    if (name === 'error') $('error-copy').textContent = copy || '';
+  }
+
+  function appendCell(row, content) {
+    const cell = document.createElement('td');
+    if (content instanceof Node) cell.append(content);
+    else cell.textContent = content;
+    row.append(cell);
+  }
+
+  function renderSchedule(items) {
+    const groups = new Map();
+    items.forEach(row => {
+      if (!groups.has(row.currency)) groups.set(row.currency, []);
+      groups.get(row.currency).push(row);
+    });
+
+    const body = $('schedule-body');
+    body.replaceChildren();
+    [...groups.keys()].sort().forEach(currency => {
+      const headingRow = document.createElement('tr');
+      const heading = document.createElement('th');
+      heading.className = 'currency-heading';
+      heading.colSpan = 6;
+      heading.textContent = currency + ' milestones';
+      headingRow.append(heading);
+      body.append(headingRow);
+
+      groups.get(currency).sort((a,b) => a.milestone_sequence-b.milestone_sequence).forEach(row => {
+        const state = status(row);
+        const progress = row.milestone_window_status === 'not_started' ? 'Not started' : pct(row.percent_amount_completed);
+        const attained = row.milestone_window_status === 'not_started' ? '—' : money(row.amount_in_commitment_currency, currency);
+        const remainingTime = row.milestone_window_status === 'active' && !row.is_terminated ? row.days_in_milestone_remaining + ' days' : '—';
+        const scheduleRow = document.createElement('tr');
+        appendCell(scheduleRow, date(row.start_date) + ' – ' + date(row.end_date));
+
+        const target = document.createElement('strong');
+        target.textContent = money(row.target_amount_in_commitment_currency, currency);
+        appendCell(scheduleRow, target);
+        appendCell(scheduleRow, attained);
+
+        const progressDisplay = document.createElement('div');
+        progressDisplay.className = 'mini-progress';
+        if (row.milestone_window_status !== 'not_started') {
+          const track = document.createElement('div');
+          const fill = document.createElement('div');
+          track.className = 'mini-track';
+          fill.className = 'mini-fill';
+          fill.style.width = clamp(row.percent_amount_completed) * 100 + '%';
+          track.append(fill);
+          progressDisplay.append(track);
+        }
+        const progressLabel = document.createElement('span');
+        progressLabel.textContent = progress;
+        progressDisplay.append(progressLabel);
+        appendCell(scheduleRow, progressDisplay);
+        appendCell(scheduleRow, remainingTime);
+
+        const badge = document.createElement('span');
+        badge.className = 'badge ' + state.className;
+        badge.textContent = state.label;
+        appendCell(scheduleRow, badge);
+        body.append(scheduleRow);
+      });
+    });
+  }
+
+  function render(items) {
+    if (!items.length) {
+      selectedCommitment = '';
+      showState('error', 'No current commitment configuration includes ' + selectedMerchant + '.');
+      return;
+    }
+
+    const commitments = [...new Map(items.map(row => [row.commitment_id, row])).values()];
+    if (!selectedCommitment || !commitments.some(row => row.commitment_id === selectedCommitment)) selectedCommitment = commitments[0].commitment_id;
+    const selected = items.filter(row => row.commitment_id === selectedCommitment);
+    const hero = heroFor(selected);
+    const representative = selected.reduce((latest, row) => !latest || row.date > latest.date ? row : latest, null);
+    const currencies = [...new Set(selected.map(row => row.currency))].join(', ');
+    const selector = $('commitment-selector');
+    selector.replaceChildren(...commitments.map(row => {
+      const option = document.createElement('option');
+      option.value = row.commitment_id;
+      option.textContent = row.deal_id + ' · ' + row.currency;
+      return option;
+    }));
+    selector.value = selectedCommitment;
+    $('commitment-selector-wrap').classList.toggle('hidden', commitments.length < 2);
+    $('merchant-label').textContent = selectedMerchant;
+    $('currency-label').textContent = currencies;
+    $('as-of-label').textContent = date(representative.date);
+    $('policy-link').href = '/user-billing-snowflake/commitment/policy?dealId=' + encodeURIComponent(representative.deal_id);
+    renderSchedule(selected);
+
+    $('current-period-content').classList.toggle('hidden', !hero);
+    $('current-period-empty').classList.toggle('hidden', Boolean(hero));
+    $('attainment-timeline-card').classList.toggle('hidden', !hero);
+    if (!hero) {
+      $('hero-period').textContent = '';
+      showState('results');
+      return;
+    }
+
+    $('hero-period').textContent = date(hero.start_date) + ' – ' + date(hero.end_date);
+
+    const target = hero.target_amount_in_commitment_currency;
+    const actual = hero.amount_in_commitment_currency;
+    const remaining = Math.max(target - actual, 0);
+    const totalPeriods = Math.max(...selected.map(row => row.milestone_sequence));
+    const currentPace = hero.days_in_milestone_completed > 0 ? actual / hero.days_in_milestone_completed : null;
+    const projectedAttainment = hero.milestone_window_status === 'ended'
+      ? actual
+      : currentPace == null
+      ? null
+      : actual + currentPace * hero.days_in_milestone_remaining;
+    const projectedShortfall = projectedAttainment == null ? null : target - projectedAttainment;
+
+    $('commitment-period').textContent = 'Year ' + hero.milestone_sequence + ' of ' + totalPeriods;
+    $('commitment-period-detail').textContent = date(hero.start_date) + ' – ' + date(hero.end_date);
+    $('attained').textContent = money(actual, hero.currency);
+    $('attained-detail').textContent = pct(hero.percent_amount_completed) + ' of target';
+    $('remaining').textContent = money(remaining, hero.currency);
+    $('milestone').textContent = money(target, hero.currency);
+    $('projected-attainment').textContent = projectedAttainment == null ? '—' : money(projectedAttainment, hero.currency);
+    $('projected-shortfall').textContent = projectedShortfall == null
+      ? '—'
+      : projectedShortfall <= 0
+      ? 'Target met'
+      : money(projectedShortfall, hero.currency);
+    $('projected-shortfall-detail').textContent = projectedShortfall == null
+      ? 'Available once attainment begins'
+      : projectedShortfall <= 0
+      ? money(Math.abs(projectedShortfall), hero.currency) + ' projected above milestone'
+      : 'Projected gap to milestone';
+
+    $('amount-progress-label').textContent = money(actual, hero.currency) + ' of ' + money(target, hero.currency) + ' · ' + pct(hero.percent_amount_completed) + ' attained';
+    $('days-remaining').textContent = hero.days_in_milestone_remaining + ' days remaining';
+    $('amount-fill').style.width = clamp(hero.percent_amount_completed) * 100 + '%';
+    showState('results');
+  }
+
+  async function search() {
+    const merchant = $('merchant-input').value.trim();
+    if (!/^acct_[A-Za-z0-9_]+$/.test(merchant)) { showState('error', 'Enter a valid merchant ID beginning with acct_.'); return; }
+    selectedMerchant = merchant; selectedCommitment = '';
+    $('loading-line').classList.remove('hidden'); $('search-button').disabled = true;
+    try {
+      const loaded = deduplicate(await loadRows(merchant));
+      if (!loaded.length) showState('error', 'No current commitment configuration includes ' + merchant + '.');
+      else render(loaded);
+    } catch (error) { showState('error', error.message); }
+    finally { $('loading-line').classList.add('hidden'); $('search-button').disabled = false; }
+  }
+
+  $('search-button').addEventListener('click', search);
+  $('merchant-input').addEventListener('keydown', event => { if (event.key === 'Enter') search(); });
+  $('reset-button').addEventListener('click', () => { $('merchant-input').value=''; selectedMerchant=''; selectedCommitment=''; showState('empty'); });
+  $('commitment-selector').addEventListener('change', async event => {
+    selectedCommitment = event.target.value;
+    $('loading-line').classList.remove('hidden');
+    try {
+      render(deduplicate(await loadRows(selectedMerchant)));
+    } catch (error) {
+      showState('error', error.message);
+    } finally {
+      $('loading-line').classList.add('hidden');
+    }
+  });
+  document.querySelectorAll('.example').forEach(button => button.addEventListener('click', () => { $('merchant-input').value=button.dataset.merchant; search(); }));
+  search();
+</script>
+</body>
+</html>

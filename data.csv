@@ -1,0 +1,95 @@
+merchant_id,merchant_name,merchant_country,default_currency,contract_start,contract_end,suite,product_type,product_name,country,currency,date_negotiated,price_negotiated,tier_number,tier_threshold,tiering_onboarded
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Payments,Cards,Domestic (Visa/MC),US,USD,2023-09-11,2.9% + $0.30,1,0 - 100K txns,2023-09-11
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Payments,Cards,Domestic (Visa/MC),US,USD,2023-09-11,2.7% + $0.30,2,100K - 500K txns,2023-09-11
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Payments,Cards,Domestic (Visa/MC),US,USD,2023-09-11,2.5% + $0.25,3,500K - 1M txns,2023-09-11
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Payments,Cards,Domestic (Visa/MC),US,USD,2023-09-11,2.2% + $0.20,4,1M+ txns,2023-09-11
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Payments,Cards,International (Visa/MC),US,USD,2023-09-15,3.9% + $0.30,1,0 - 100K txns,2023-09-15
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Payments,Cards,International (Visa/MC),US,USD,2023-09-15,3.5% + $0.30,2,100K - 500K txns,2023-09-15
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Payments,Cards,International (Visa/MC),US,USD,2023-09-15,3.2% + $0.25,3,500K+ txns,2023-09-15
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Payments,Cards,International (Visa/MC),US,EUR,2023-09-15,3.5% + €0.25,,,
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Payments,Cards,International (Visa/MC),US,GBP,2023-09-15,3.5% + £0.20,,,
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Payments,Cards,Domestic (AMEX),US,USD,2023-08-31,3.5% + $0.30,,,
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Payments,Cards,Commercial,US,USD,2023-09-07,3.2% + $0.30,,,
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Payments,Cards,Currency Conversion,US,USD,2023-09-12,1.0%,,,
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Payments,Cards,Domestic (Visa/MC),CA,CAD,2023-09-11,2.9% + C$0.30,,,
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Payments,Cards,Domestic (Visa/MC),CA,USD,2023-09-11,2.9% + $0.30,,,
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Payments,Cards,International (Visa/MC),CA,CAD,2023-09-15,3.5% + C$0.30,,,
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Payments,Cards,International (Visa/MC),CA,USD,2023-09-15,3.9% + $0.30,,,
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Payments,Cards,Domestic (AMEX),CA,CAD,2023-08-31,3.4% + C$0.30,,,
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Payments,ACH,ACH Direct Debit,US,USD,2023-09-08,0.8% (max $5),1,0 - 50K txns,2023-09-08
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Payments,ACH,ACH Direct Debit,US,USD,2023-09-08,0.6% (max $5),2,50K+ txns,2023-09-08
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Payments,ACH,ACH Credit,US,USD,2023-09-18,$1.00,,,
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Payments,Wire,Domestic wire,US,USD,2023-09-15,$8.00,,,
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Payments,Wire,International wire,US,USD,2023-09-15,$15.00,,,
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Payments,Wire,International wire,US,EUR,2023-09-15,€12.00,,,
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Payments,Wallets,Apple Pay,US,USD,2023-09-11,2.9% + $0.30,,,
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Payments,Wallets,Google Pay,US,USD,2023-09-05,2.9% + $0.30,,,
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Connect,Platform payments,Direct charges,US,USD,2023-09-10,0.25%,,,
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Connect,Platform payments,Destination charges,US,USD,2023-08-31,0.25% + $0.25,,,
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Connect,Account management,Express accounts,US,USD,2023-09-04,$2.00/active account,,,
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Connect,Account management,Custom accounts,US,USD,2023-09-10,$2.00/active account,,,
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Billing,Subscriptions,Starter,US,USD,2023-09-20,0.5%,1,$0 - $100K MRR,2023-09-20
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Billing,Subscriptions,Starter,US,USD,2023-09-20,0.4%,2,$100K - $500K MRR,2023-09-20
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Billing,Subscriptions,Starter,US,USD,2023-09-20,0.3%,3,$500K+ MRR,2023-09-20
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Billing,Subscriptions,Scale,US,USD,2023-09-12,0.8%,,,
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Billing,Recovery,Smart retries,US,USD,2023-08-31,$0.50/recovery,,,
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Billing,Invoicing,Invoice + payment,US,USD,2023-09-20,0.4%,,,
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Billing,Invoicing,Invoice only (no payment),US,USD,2023-09-20,$0.00,,,
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Terminal,In-person,Card present (chip/tap),US,USD,2023-08-31,2.7% + $0.05,,,
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Terminal,In-person,Tap to Pay on iPhone,US,USD,2023-09-04,2.9% + $0.30,,,
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Terminal,Hardware,Reader fee,US,USD,2023-09-19,$49.00/device,,,
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Radar,Fraud screening,Radar for Fraud Teams,US,USD,2023-08-31,$0.07/screening,,,
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Radar,Chargeback,Chargeback Protection,US,USD,2023-09-18,0.4%,,,
+acct_9876543210,TechStart GmbH,DE,eur,2023-11-17,2026-11-17,Payments,Cards,Domestic (Visa/MC),DE,EUR,2023-11-30,1.5% + €0.25,1,0 - 200K txns,2023-11-30
+acct_9876543210,TechStart GmbH,DE,eur,2023-11-17,2026-11-17,Payments,Cards,Domestic (Visa/MC),DE,EUR,2023-11-30,1.2% + €0.20,2,200K+ txns,2023-11-30
+acct_9876543210,TechStart GmbH,DE,eur,2023-11-17,2026-11-17,Payments,Cards,Domestic (Visa/MC),DE,USD,2023-11-30,1.5% + $0.30,,,
+acct_9876543210,TechStart GmbH,DE,eur,2023-11-17,2026-11-17,Payments,Cards,International (Visa/MC),DE,EUR,2023-12-01,3.25% + €0.25,,,
+acct_9876543210,TechStart GmbH,DE,eur,2023-11-17,2026-11-17,Payments,Cards,International (Visa/MC),DE,USD,2023-12-01,3.25% + $0.30,,,
+acct_9876543210,TechStart GmbH,DE,eur,2023-11-17,2026-11-17,Payments,Cards,Domestic (AMEX),DE,EUR,2023-12-13,2.5% + €0.25,,,
+acct_9876543210,TechStart GmbH,DE,eur,2023-11-17,2026-11-17,Payments,Cards,Commercial,DE,EUR,2023-12-03,2.9% + €0.25,,,
+acct_9876543210,TechStart GmbH,DE,eur,2023-11-17,2026-11-17,Payments,Cards,Domestic (Visa/MC),FR,EUR,2023-11-30,1.5% + €0.25,,,
+acct_9876543210,TechStart GmbH,DE,eur,2023-11-17,2026-11-17,Payments,Cards,International (Visa/MC),FR,EUR,2023-12-01,3.25% + €0.25,,,
+acct_9876543210,TechStart GmbH,DE,eur,2023-11-17,2026-11-17,Payments,SEPA,SEPA Direct Debit,DE,EUR,2023-12-15,0.35%,,,
+acct_9876543210,TechStart GmbH,DE,eur,2023-11-17,2026-11-17,Payments,SEPA,SEPA Credit Transfer,DE,EUR,2023-12-15,€0.20,,,
+acct_9876543210,TechStart GmbH,DE,eur,2023-11-17,2026-11-17,Payments,Local methods,Giropay,DE,EUR,2023-12-01,1.5% + €0.25,,,
+acct_9876543210,TechStart GmbH,DE,eur,2023-11-17,2026-11-17,Payments,Local methods,Sofort,DE,EUR,2023-12-05,1.4% + €0.25,,,
+acct_9876543210,TechStart GmbH,DE,eur,2023-11-17,2026-11-17,Billing,Subscriptions,Starter,DE,EUR,2023-11-25,0.5%,,,
+acct_9876543210,TechStart GmbH,DE,eur,2023-11-17,2026-11-17,Billing,Invoicing,Invoice + payment,DE,EUR,2023-12-01,0.4%,,,
+acct_9876543210,TechStart GmbH,DE,eur,2023-11-17,2026-11-17,Billing,Invoicing,Invoice only,DE,EUR,2023-11-27,€0.00,,,
+acct_5555555555,Global Payments Ltd,GB,gbp,2023-07-04,2026-07-04,Payments,Cards,Domestic (Visa/MC),GB,GBP,2023-07-16,1.5% + 20p,1,0 - 300K txns,2023-07-16
+acct_5555555555,Global Payments Ltd,GB,gbp,2023-07-04,2026-07-04,Payments,Cards,Domestic (Visa/MC),GB,GBP,2023-07-16,1.2% + 15p,2,300K - 1M txns,2023-07-16
+acct_5555555555,Global Payments Ltd,GB,gbp,2023-07-04,2026-07-04,Payments,Cards,Domestic (Visa/MC),GB,GBP,2023-07-16,1.0% + 10p,3,1M+ txns,2023-07-16
+acct_5555555555,Global Payments Ltd,GB,gbp,2023-07-04,2026-07-04,Payments,Cards,Domestic (Visa/MC),GB,EUR,2023-07-16,1.5% + €0.25,,,
+acct_5555555555,Global Payments Ltd,GB,gbp,2023-07-04,2026-07-04,Payments,Cards,Domestic (Visa/MC),GB,GBP,2023-07-16,2.5% + 20p,,,
+acct_5555555555,Global Payments Ltd,GB,gbp,2023-07-04,2026-07-04,Payments,Cards,Domestic (Visa/MC),GB,EUR,2023-07-16,2.5% + €0.25,,,
+acct_5555555555,Global Payments Ltd,GB,gbp,2023-07-04,2026-07-04,Payments,Cards,International (Visa/MC),GB,GBP,2023-07-31,3.25% + 20p,,,
+acct_5555555555,Global Payments Ltd,GB,gbp,2023-07-04,2026-07-04,Payments,Cards,International (Visa/MC),GB,USD,2023-07-31,3.25% + $0.30,,,
+acct_5555555555,Global Payments Ltd,GB,gbp,2023-07-04,2026-07-04,Payments,Cards,Domestic (AMEX),GB,GBP,2023-07-18,2.8% + 20p,,,
+acct_5555555555,Global Payments Ltd,GB,gbp,2023-07-04,2026-07-04,Payments,Cards,Commercial,GB,GBP,2023-07-12,2.9% + 20p,,,
+acct_5555555555,Global Payments Ltd,GB,gbp,2023-07-04,2026-07-04,Payments,Direct Debit,Bacs Direct Debit,GB,GBP,2023-07-11,1% (max £4),,,
+acct_5555555555,Global Payments Ltd,GB,gbp,2023-07-04,2026-07-04,Payments,Wallets,Apple Pay,GB,GBP,2023-07-15,1.5% + 20p,,,
+acct_5555555555,Global Payments Ltd,GB,gbp,2023-07-04,2026-07-04,Radar,Fraud screening,Radar for Fraud Teams,GB,GBP,2023-07-27,£0.04/screening,,,
+acct_5555555555,Global Payments Ltd,GB,gbp,2023-07-04,2026-07-04,Radar,Chargeback,Chargeback Protection,GB,GBP,2023-08-01,0.4%,,,
+acct_1NpReDeal7xMerch,RapidGrowth Inc,US,usd,2025-01-13,2025-10-18,Payments,Cards,Domestic (Visa/MC),US,USD,2025-02-10,2.7% + $0.30,,,
+acct_1NpReDeal7xMerch,RapidGrowth Inc,US,usd,2025-10-18,2028-10-18,Payments,Cards,Domestic (Visa/MC),US,USD,2025-11-15,2.4% + $0.25,,,
+acct_1NpReDeal7xMerch,RapidGrowth Inc,US,usd,2025-01-13,2025-10-18,Payments,Cards,Domestic (AMEX),US,USD,2025-02-10,3.2% + $0.30,,,
+acct_1NpReDeal7xMerch,RapidGrowth Inc,US,usd,2025-10-18,2028-10-18,Payments,Cards,Domestic (AMEX),US,USD,2025-11-15,2.9% + $0.25,,,
+acct_1NpReDeal7xMerch,RapidGrowth Inc,US,usd,2025-01-13,2025-10-18,Payments,Cards,International (Visa/MC),US,USD,2025-02-10,3.5% + $0.30,,,
+acct_1NpReDeal7xMerch,RapidGrowth Inc,US,usd,2025-10-18,2028-10-18,Payments,Cards,International (Visa/MC),US,USD,2025-11-15,3.1% + $0.25,,,
+acct_1NpReDeal7xMerch,RapidGrowth Inc,US,usd,2025-01-13,2025-10-18,Payments,Cards,International (AMEX),US,USD,2025-02-10,3.8% + $0.30,,,
+acct_1NpReDeal7xMerch,RapidGrowth Inc,US,usd,2025-10-18,2028-10-18,Payments,Cards,International (AMEX),US,USD,2025-11-15,3.4% + $0.25,,,
+acct_1NpReDeal7xMerch,RapidGrowth Inc,US,usd,2025-01-13,2025-10-18,Payments,Cards,Commercial,US,USD,2025-02-10,3.0% + $0.30,,,
+acct_1NpReDeal7xMerch,RapidGrowth Inc,US,usd,2025-10-18,2028-10-18,Payments,Cards,Commercial,US,USD,2025-11-15,2.7% + $0.25,,,
+acct_1NpReDeal7xMerch,RapidGrowth Inc,US,usd,2025-01-13,2025-10-18,Payments,Cards,Currency Conversion,US,USD,2025-02-10,1.0%,,,
+acct_1NpReDeal7xMerch,RapidGrowth Inc,US,usd,2025-01-13,2025-10-18,Payments,ACH,ACH Direct Debit,US,USD,2025-02-10,0.8% (max $5),,,
+acct_1NpReDeal7xMerch,RapidGrowth Inc,US,usd,2025-10-18,2028-10-18,Payments,ACH,ACH Direct Debit,US,USD,2025-11-15,0.6% (max $5),,,
+acct_1NpReDeal7xMerch,RapidGrowth Inc,US,usd,2025-01-13,2025-10-18,Payments,ACH,ACH Credit,US,USD,2025-02-10,$1.50,,,
+acct_1NpReDeal7xMerch,RapidGrowth Inc,US,usd,2025-10-18,2028-10-18,Payments,ACH,ACH Credit,US,USD,2025-11-15,$1.00,,,
+acct_1NpReDeal7xMerch,RapidGrowth Inc,US,usd,2025-01-13,2025-10-18,Billing,Subscriptions,Starter,US,USD,2025-02-10,0.5%,,,
+acct_1NpReDeal7xMerch,RapidGrowth Inc,US,usd,2025-10-18,2028-10-18,Billing,Subscriptions,Starter,US,USD,2025-11-15,0.4%,,,
+acct_1NpReDeal7xMerch,RapidGrowth Inc,US,usd,2025-01-13,2025-10-18,Radar,Fraud screening,Radar for Fraud Teams,US,USD,2025-02-10,$0.07/screening,,,
+acct_1NpReDeal7xMerch,RapidGrowth Inc,US,usd,2025-10-18,2028-10-18,Radar,Fraud screening,Radar for Fraud Teams,US,USD,2025-11-15,$0.05/screening,,,
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Payments,Cards,International (AMEX),US,USD,2023-09-11,4.0% + $0.30,,,
+acct_1234567890,Acme Corp,US,usd,2023-08-23,2026-08-23,Payments,Cards,International (AMEX),CA,CAD,2023-09-11,3.9% + C$0.30,,,
+acct_9876543210,TechStart GmbH,DE,eur,2023-11-17,2026-11-17,Payments,Cards,International (AMEX),DE,EUR,2023-12-03,3.0% + €0.25,,,
+acct_5555555555,Global Payments Ltd,GB,gbp,2023-07-04,2026-07-04,Payments,Cards,International (AMEX),GB,GBP,2023-07-20,3.3% + 20p,,,

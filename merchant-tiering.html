@@ -1,0 +1,926 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="data:," />
+    <title>Merchant tiering</title>
+    <style>
+      :root {
+        --ink: #1a1f36;
+        --muted: #697386;
+        --line: #e3e8ee;
+        --canvas: #f7f9fc;
+        --panel: #ffffff;
+        --purple: #635bff;
+        --purple-dark: #4b45c8;
+        --purple-soft: #f0efff;
+        --blue-soft: #e8f3ff;
+        --blue: #0a5ca8;
+        --danger: #a41c2c;
+        --danger-bg: #ffebed;
+        --shadow: 0 2px 8px rgba(26, 31, 54, 0.08),
+          0 1px 2px rgba(26, 31, 54, 0.05);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          Helvetica, Arial, sans-serif;
+        font-size: 14px;
+        line-height: 1.5;
+        background: var(--canvas);
+      }
+
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+
+      .app {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 40px 24px 56px;
+      }
+
+      .page-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 20px;
+      }
+
+      h1 {
+        margin: 0 0 4px;
+        font-size: 28px;
+        line-height: 1.25;
+        letter-spacing: -0.025em;
+      }
+
+      h2 {
+        margin: 0;
+        font-size: 19px;
+        line-height: 1.35;
+        letter-spacing: -0.015em;
+      }
+
+      p {
+        margin: 0;
+      }
+
+      .subtitle,
+      .section-copy,
+      .helper {
+        color: var(--muted);
+      }
+
+      .demo-badge,
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        width: fit-content;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 650;
+        white-space: nowrap;
+      }
+
+      .demo-badge {
+        padding: 5px 10px;
+        color: var(--blue);
+        background: var(--blue-soft);
+      }
+
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        box-shadow: var(--shadow);
+      }
+
+      label {
+        display: block;
+        margin-bottom: 6px;
+        color: #3c4257;
+        font-size: 13px;
+        font-weight: 650;
+      }
+
+      input,
+      select {
+        width: 100%;
+        min-height: 40px;
+        padding: 8px 10px;
+        color: var(--ink);
+        background: #ffffff;
+        border: 1px solid #c1c9d2;
+        border-radius: 6px;
+        outline: none;
+      }
+
+      input:focus,
+      select:focus {
+        border-color: var(--purple);
+        box-shadow: 0 0 0 3px rgba(99, 91, 255, 0.15);
+      }
+
+      button {
+        min-height: 40px;
+        padding: 8px 16px;
+        color: #ffffff;
+        font-weight: 650;
+        background: var(--purple);
+        border: 0;
+        border-radius: 6px;
+        box-shadow: 0 1px 2px rgba(50, 50, 93, 0.2);
+        cursor: pointer;
+      }
+
+      button:hover {
+        background: var(--purple-dark);
+      }
+
+      .search-card {
+        display: grid;
+        grid-template-columns: minmax(280px, 1fr) auto;
+        gap: 14px;
+        align-items: end;
+        padding: 20px;
+      }
+
+      .notice {
+        display: none;
+        margin-top: 14px;
+        padding: 12px 14px;
+        color: var(--danger);
+        font-weight: 650;
+        background: var(--danger-bg);
+        border: 1px solid #f3b7b2;
+        border-radius: 8px;
+      }
+
+      .notice.show,
+      .details.open {
+        display: block;
+      }
+
+      .details {
+        display: none;
+        margin-top: 24px;
+      }
+
+      .widget {
+        margin-bottom: 20px;
+        padding: 20px;
+      }
+
+      .widget:last-child {
+        margin-bottom: 0;
+      }
+
+      .section-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+
+      .section-copy {
+        margin-top: 3px;
+        font-size: 13px;
+      }
+
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .metric {
+        min-width: 0;
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+
+      .metric-label {
+        margin-bottom: 6px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .metric-value {
+        overflow-wrap: anywhere;
+        font-size: 21px;
+        font-weight: 750;
+        line-height: 1.25;
+        letter-spacing: -0.025em;
+      }
+
+      .metric-detail {
+        margin-top: 5px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .filters {
+        display: grid;
+        grid-template-columns: 1.5fr 0.8fr 0.8fr auto;
+        gap: 12px;
+        align-items: end;
+        padding: 16px;
+        background: #fafbfc;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+      }
+
+      .table-wrap {
+        overflow: auto;
+        margin-top: 18px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+      }
+
+      th {
+        padding: 11px 14px;
+        color: var(--muted);
+        font-size: 11px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        background: #f7f9fc;
+        border-bottom: 1px solid var(--line);
+        white-space: nowrap;
+      }
+
+      td {
+        padding: 13px 14px;
+        vertical-align: middle;
+        border-bottom: 1px solid var(--line);
+      }
+
+      tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .period-cell {
+        font-weight: 650;
+        white-space: nowrap;
+      }
+
+      .chip {
+        padding: 4px 9px;
+        color: #4f46dc;
+        background: var(--purple-soft);
+      }
+
+      .empty-cell {
+        padding: 32px 16px;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      .schedule-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(280px, 0.7fr);
+        gap: 18px;
+      }
+
+      .schedule-table {
+        margin-top: 0;
+      }
+
+      .schedule-note {
+        padding: 16px;
+        color: #3c4257;
+        background: #fafbfc;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+      }
+
+      .schedule-note strong {
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      @media (max-width: 900px) {
+        .metrics {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .filters {
+          grid-template-columns: 1fr 1fr;
+        }
+
+        .filters button {
+          width: 100%;
+        }
+
+        .schedule-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .app {
+          padding: 20px 14px 40px;
+        }
+
+        .page-header,
+        .section-header {
+          flex-direction: column;
+        }
+
+        .search-card,
+        .filters,
+        .metrics {
+          grid-template-columns: 1fr;
+        }
+
+        .search-card button {
+          width: 100%;
+        }
+
+        .table-wrap table {
+          min-width: 800px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <header class="page-header">
+        <div>
+          <h1>Merchant tiering</h1>
+          <p class="subtitle">
+            Review the tier and price applied to each billing period.
+          </p>
+        </div>
+        <span class="demo-badge">Data from user_billing_internal.tiering_view</span>
+      </header>
+
+      <form class="card search-card" id="searchForm">
+        <div>
+          <label for="merchantId">Merchant ID</label>
+          <input
+            id="merchantId"
+            value="acct_1GfWY4Jwc6XOwbS0"
+            placeholder="e.g. acct_1GfWY4Jwc6XOwbS0"
+            autocomplete="off"
+          />
+        </div>
+        <button type="submit">View tiering</button>
+      </form>
+      <div id="notice" class="notice" role="alert"></div>
+
+      <section id="filterSection" class="filter-section" style="display:none; margin-top: 20px;">
+        <div class="card" style="padding: 20px;">
+          <div class="filters">
+            <div>
+              <label for="productSelect">Product feature</label>
+              <select id="productSelect"></select>
+            </div>
+            <div>
+              <label for="yearSelect">Year</label>
+              <select id="yearSelect"></select>
+            </div>
+            <div>
+              <label for="currencySelect">Pricing currency</label>
+              <select id="currencySelect"></select>
+            </div>
+            <button id="applyBtn" type="button">Apply</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="details" class="details" aria-live="polite">
+        <section class="card widget">
+          <div class="section-header">
+            <div>
+              <h2>Current pricing month</h2>
+              <p id="currentPeriodDescription" class="section-copy"></p>
+            </div>
+            <span id="currentProductFeature" class="chip"></span>
+          </div>
+          <div class="metrics">
+            <div class="metric">
+              <div class="metric-label">Tiering configuration</div>
+              <div id="currentTieringType" class="metric-value">—</div>
+              <div class="metric-detail">Monthly · net volume</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Applicable tier</div>
+              <div id="currentTierNumber" class="metric-value">—</div>
+              <div id="currentTierRange" class="metric-detail">—</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Qualifying volume</div>
+              <div id="currentVolume" class="metric-value">—</div>
+              <div id="currentVolumePeriod" class="metric-detail">—</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Price applied</div>
+              <div id="currentPricing" class="metric-value">—</div>
+              <div id="currentPricingCurrency" class="metric-detail">—</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card widget">
+          <div class="section-header">
+            <div>
+              <h2>Monthly breakdown</h2>
+              <p class="section-copy">
+                Prior-month bucket pricing uses each prior month's qualifying
+                volume to price all eligible usage in the following month.
+              </p>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Pricing month</th>
+                  <th>Created on</th>
+                  <th>Qualifying month</th>
+                  <th>Qualifying volume</th>
+                  <th>Tier type</th>
+                  <th>Applicable tier</th>
+                  <th>Price applied</th>
+                </tr>
+              </thead>
+              <tbody id="monthRows"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card widget">
+          <div class="section-header">
+            <div>
+              <h2>Tier schedule</h2>
+              <p class="section-copy">
+                Thresholds are evaluated against normalized monthly volume.
+              </p>
+            </div>
+          </div>
+          <div class="schedule-grid">
+            <div class="table-wrap schedule-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Tier</th>
+                    <th>Monthly volume</th>
+                    <th>Price</th>
+                  </tr>
+                </thead>
+                <tbody id="tierRows"></tbody>
+              </table>
+            </div>
+            <aside class="schedule-note">
+              <strong>How bucket tiering is calculated</strong>
+              The qualifying volume selects one tier. That tier's configured
+              price applies to all eligible usage in the pricing month; volume
+              is not split progressively across tiers.
+            </aside>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script>
+      const MONTH_NAMES = [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+      ];
+
+      const DEMO_MERCHANTS = {
+        acct_1GfWY4Jwc6XOwbS0: {
+          id: "acct_1GfWY4Jwc6XOwbS0",
+          products: [
+            {
+              id: "costplus_markup_volume",
+              name: "Card payments - Stripe markup volume fee",
+              feature: "COSTPLUS_MARKUP_VOLUME",
+              tierType: "Bucket (prior month)",
+              volumeCurrency: "USD",
+              pricingCurrencies: ["USD"],
+              tiers: [
+                {
+                  number: 1,
+                  min: 0,
+                  max: 1000000,
+                  prices: {USD: "0.40%"},
+                },
+                {
+                  number: 2,
+                  min: 1000000,
+                  max: 2500000,
+                  prices: {USD: "0.30%"},
+                },
+                {
+                  number: 3,
+                  min: 2500000,
+                  max: 5000000,
+                  prices: {USD: "0.22%"},
+                },
+                {
+                  number: 4,
+                  min: 5000000,
+                  max: 10000000,
+                  prices: {USD: "0.15%"},
+                },
+                {
+                  number: 5,
+                  min: 10000000,
+                  max: 20000000,
+                  prices: {USD: "0.10%"},
+                },
+                {
+                  number: 6,
+                  min: 20000000,
+                  max: null,
+                  prices: {USD: "0.06%"},
+                },
+              ],
+              volumes: {
+                "2023-01": 918491.26,
+                "2023-02": 383995.72,
+                "2023-03": 298308.26,
+                "2023-04": 270599.39,
+                "2023-05": 210986.67,
+                "2023-06": 434915.59,
+                "2023-07": 438078.57,
+                "2023-08": 448628.52,
+                "2023-09": 566934.61,
+                "2023-10": 718669.45,
+                "2023-11": 879058.72,
+                "2023-12": 1160349.93,
+                "2024-01": 1353740.65,
+                "2024-02": 1614276.12,
+                "2024-03": 1756317.29,
+                "2024-04": 1637840.13,
+                "2024-05": 1782703.96,
+                "2024-06": 1833706.93,
+                "2024-07": 1749175.20,
+                "2024-08": 2016552.85,
+                "2024-09": 2398327.08,
+                "2024-10": 3147725.76,
+                "2024-11": 3402097.22,
+                "2024-12": 3356230.07,
+                "2025-01": 3583580.72,
+                "2025-02": 3637364.76,
+                "2025-03": 4611046.33,
+                "2025-04": 5627282.88,
+                "2025-05": 6478179.62,
+                "2025-06": 7137510.80,
+                "2025-07": 6877274.14,
+                "2025-08": 16601610.30,
+                "2025-09": 22847457.60,
+                "2025-10": 23978431.77,
+                "2025-11": 17950903.64,
+                "2025-12": 4637211.34,
+                "2026-01": 4116914.26,
+                "2026-02": 2175262.07,
+                "2026-03": 2637732.97,
+                "2026-04": 2221260.78,
+                "2026-05": 2272498.78,
+                "2026-06": 2087140.86,
+                "2026-07": 2165131.92,
+              },
+            },
+            {
+              id: "costplus_markup_per_auth",
+              name: "Card payments - per-authorization fee",
+              feature: "COSTPLUS_MARKUP_PER_AUTH",
+              tierType: "Bucket (prior month)",
+              volumeCurrency: "USD",
+              pricingCurrencies: ["USD"],
+              tiers: [
+                {
+                  number: 1,
+                  min: 0,
+                  max: 1000000,
+                  prices: {USD: "$0.08"},
+                },
+                {
+                  number: 2,
+                  min: 1000000,
+                  max: 2500000,
+                  prices: {USD: "$0.06"},
+                },
+                {
+                  number: 3,
+                  min: 2500000,
+                  max: 5000000,
+                  prices: {USD: "$0.05"},
+                },
+                {
+                  number: 4,
+                  min: 5000000,
+                  max: 10000000,
+                  prices: {USD: "$0.04"},
+                },
+                {
+                  number: 5,
+                  min: 10000000,
+                  max: 20000000,
+                  prices: {USD: "$0.03"},
+                },
+                {
+                  number: 6,
+                  min: 20000000,
+                  max: null,
+                  prices: {USD: "$0.02"},
+                },
+              ],
+              volumes: null,
+            },
+          ],
+        },
+      };
+
+      // Per-auth tiering uses same qualifying volume as markup volume.
+      DEMO_MERCHANTS.acct_1GfWY4Jwc6XOwbS0.products[1].volumes =
+        DEMO_MERCHANTS.acct_1GfWY4Jwc6XOwbS0.products[0].volumes;
+
+      const $ = (id) => document.getElementById(id);
+      let merchant = null;
+
+      const escapeHtml = (value) =>
+        String(value).replace(
+          /[&<>"']/g,
+          (character) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[character],
+        );
+
+      const formatMoney = (value, currency) =>
+        new Intl.NumberFormat("en-GB", {
+          style: "currency",
+          currency,
+          maximumFractionDigits: 0,
+        }).format(value);
+
+      const formatPeriod = (period) => {
+        const [year, month] = period.split("-");
+        return `${MONTH_NAMES[Number(month) - 1]} ${year}`;
+      };
+
+      const formatMonth = (period) =>
+        MONTH_NAMES[Number(period.split("-")[1]) - 1];
+
+      const formatCreatedOn = (period) => {
+        const [year, month] = period.split("-").map(Number);
+        return new Intl.DateTimeFormat("en-GB", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+          timeZone: "UTC",
+        }).format(new Date(Date.UTC(year, month - 1, 1)));
+      };
+
+      const addMonths = (period, amount) => {
+        const [year, month] = period.split("-").map(Number);
+        const date = new Date(Date.UTC(year, month - 1 + amount, 1));
+        return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
+      };
+
+      const selectedProduct = () =>
+        merchant?.products.find(
+          (product) => product.id === $("productSelect").value,
+        );
+
+      const tierForVolume = (volume, tiers) =>
+        tiers.find(
+          (tier) => volume >= tier.min && (tier.max === null || volume < tier.max),
+        ) || tiers[tiers.length - 1];
+
+      const tierRange = (tier, currency) => {
+        const minimum = formatMoney(tier.min, currency);
+        if (tier.max === null) return `${minimum}+`;
+        return `${minimum}–${formatMoney(tier.max, currency)}`;
+      };
+
+      const pricingRows = (product, year) =>
+        Object.entries(product.volumes)
+          .map(([qualifyingPeriod, volume]) => {
+            const pricingPeriod = addMonths(qualifyingPeriod, 1);
+            return {
+              pricingPeriod,
+              qualifyingPeriod,
+              volume,
+              tier: tierForVolume(volume, product.tiers),
+            };
+          })
+          .filter((row) => row.pricingPeriod.startsWith(`${year}-`))
+          .sort((left, right) =>
+            left.pricingPeriod.localeCompare(right.pricingPeriod),
+          );
+
+      const latestPricingRow = (product) => {
+        const rows = Object.entries(product.volumes).map(
+          ([qualifyingPeriod, volume]) => ({
+            pricingPeriod: addMonths(qualifyingPeriod, 1),
+            qualifyingPeriod,
+            volume,
+            tier: tierForVolume(volume, product.tiers),
+          }),
+        );
+        return rows.sort((left, right) =>
+          right.pricingPeriod.localeCompare(left.pricingPeriod),
+        )[0];
+      };
+
+      function showNotice(message) {
+        $("notice").textContent = message;
+        $("notice").classList.add("show");
+      }
+
+      function clearNotice() {
+        $("notice").classList.remove("show");
+        $("notice").textContent = "";
+      }
+
+      function populateProducts() {
+        $("productSelect").innerHTML = merchant.products
+          .map(
+            (product) =>
+              `<option value="${escapeHtml(product.id)}">${escapeHtml(product.name)}</option>`,
+          )
+          .join("");
+      }
+
+      function populateProductFilters() {
+        const product = selectedProduct();
+        if (!product) return;
+
+        const previousCurrency = $("currencySelect").value;
+        $("currencySelect").innerHTML = product.pricingCurrencies
+          .map(
+            (currency) =>
+              `<option value="${currency}">${currency}</option>`,
+          )
+          .join("");
+        $("currencySelect").value = product.pricingCurrencies.includes(
+          previousCurrency,
+        )
+          ? previousCurrency
+          : product.volumeCurrency;
+
+        const years = [
+          ...new Set(
+            Object.keys(product.volumes).map((period) =>
+              addMonths(period, 1).slice(0, 4),
+            ),
+          ),
+        ].sort((left, right) => right.localeCompare(left));
+        $("yearSelect").innerHTML = years
+          .map((year) => `<option value="${year}">${year}</option>`)
+          .join("");
+      }
+
+      function renderCurrentPeriod(product, currency) {
+        const current = latestPricingRow(product);
+        $("currentPeriodDescription").textContent =
+          `${formatPeriod(current.pricingPeriod)} pricing, qualified by ${formatPeriod(current.qualifyingPeriod)} usage.`;
+        $("currentProductFeature").textContent = product.feature;
+        $("currentTieringType").textContent = product.tierType;
+        $("currentTierNumber").textContent = `Tier ${current.tier.number}`;
+        $("currentTierRange").textContent = tierRange(
+          current.tier,
+          product.volumeCurrency,
+        );
+        $("currentVolume").textContent = formatMoney(
+          current.volume,
+          product.volumeCurrency,
+        );
+        $("currentVolumePeriod").textContent =
+          `Measured in ${formatPeriod(current.qualifyingPeriod)}`;
+        $("currentPricing").textContent = current.tier.prices[currency];
+        $("currentPricingCurrency").textContent =
+          `Charged in ${currency}`;
+      }
+
+      function renderMonthlyBreakdown(product, year, currency) {
+        const rows = pricingRows(product, year);
+        if (rows.length === 0) {
+          $("monthRows").innerHTML =
+            '<tr><td class="empty-cell" colspan="7">No pricing months are available for this year.</td></tr>';
+          return;
+        }
+
+        $("monthRows").innerHTML = rows
+          .map(
+            (row) => `
+              <tr>
+                <td class="period-cell">${escapeHtml(formatMonth(row.pricingPeriod))}</td>
+                <td>${escapeHtml(formatCreatedOn(row.pricingPeriod))}</td>
+                <td>${escapeHtml(formatMonth(row.qualifyingPeriod))}</td>
+                <td>${escapeHtml(formatMoney(row.volume, product.volumeCurrency))}</td>
+                <td><span class="chip">${escapeHtml(product.tierType)}</span></td>
+                <td><strong>Tier ${row.tier.number}</strong></td>
+                <td><strong>${escapeHtml(row.tier.prices[currency])}</strong></td>
+              </tr>`,
+          )
+          .join("");
+      }
+
+      function renderTierSchedule(product, currency) {
+        $("tierRows").innerHTML = product.tiers
+          .map(
+            (tier) => `
+              <tr>
+                <td><strong>Tier ${tier.number}</strong></td>
+                <td>${escapeHtml(tierRange(tier, product.volumeCurrency))}</td>
+                <td><strong>${escapeHtml(tier.prices[currency])}</strong></td>
+              </tr>`,
+          )
+          .join("");
+      }
+
+      function render() {
+        const product = selectedProduct();
+        if (!product) return;
+        const year = $("yearSelect").value;
+        const currency = $("currencySelect").value;
+        clearNotice();
+        renderCurrentPeriod(product, currency);
+        renderMonthlyBreakdown(product, year, currency);
+        renderTierSchedule(product, currency);
+      }
+
+      function onProductChange() {
+        populateProductFilters();
+        render();
+      }
+
+      function fetchMerchant() {
+        const merchantId = $("merchantId").value.trim();
+        clearNotice();
+        $("details").classList.remove("open");
+        $("filterSection").style.display = "none";
+
+        if (!merchantId) {
+          showNotice("Enter a Merchant ID to view its tiering configuration.");
+          return;
+        }
+
+        merchant = DEMO_MERCHANTS[merchantId] || null;
+        if (!merchant) {
+          showNotice(`No demo tiering configuration found for ${merchantId}.`);
+          return;
+        }
+
+        populateProducts();
+        populateProductFilters();
+        $("filterSection").style.display = "block";
+      }
+
+      function applyFilters() {
+        if (!merchant) return;
+        $("details").classList.add("open");
+        render();
+      }
+
+      $("searchForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        fetchMerchant();
+      });
+      $("applyBtn").addEventListener("click", applyFilters);
+      $("productSelect").addEventListener("change", onProductChange);
+
+      fetchMerchant();
+    </script>
+  </body>
+</html>
